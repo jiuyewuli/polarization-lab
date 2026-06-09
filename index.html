@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, maximum-scale=2.0">
+    <title>光的偏振的综合实验研究</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js">
+    </script>
+    <style>
+        :root {
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --accent: #3b82f6;
+            --border: #e5e7eb;
+            --radius: 12px;
+            --poincare-bg: #f8fafc;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            max-width: 1100px;
+            margin: 0 auto;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 18px;
+            letter-spacing: 0.3px;
+            color: #1d4ed8; /* 蓝色标题 */
+        }
+        .tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tb {
+            padding: 8px 16px;
+            border: 0.5px solid #d1d5db;
+            background: #ffffff;
+            color: #6b7280;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.15s;
+            white-space: nowrap;
+            user-select: none;
+        }
+        .tb.on {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+            box-shadow: 0 2px 8px rgba(59, 130, 246, 0.25);
+        }
+        .tb:hover:not(.on) {
+            background: #f0f4ff;
+            border-color: #93bbfd;
+        }
+        .panel {
+            display: none;
+            animation: fade 0.25s ease;
+        }
+        .panel.on {
+            display: block;
+        }
+        @keyframes fade {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+        .ph {
+            font-size: 12px;
+            color: #6b7280;
+            margin-bottom: 14px;
+            line-height: 1.6;
+            text-align: center;
+        }
+        .grid2 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+            gap: 20px;
+            align-items: start;
+        }
+        .grid3 {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 720px) {
+            .grid2,
+            .grid3 {
+                grid-template-columns: 1fr;
+            }
+        }
+        .ctrl {
+            background: #f9fafb;
+            padding: 14px;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border);
+        }
+        .cg {
+            margin-bottom: 14px;
+        }
+        .row-lbl {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 5px;
+            font-size: 12px;
+            font-weight: 500;
+            color: #6b7280;
+        }
+        .val {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 11px;
+            color: #2563eb;
+            background: #eff6ff;
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+        input[type=range] {
+            width: 100%;
+            accent-color: #3b82f6;
+            cursor: pointer;
+        }
+        select {
+            width: 100%;
+            padding: 6px 8px;
+            border: 0.5px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        input[readonly] {
+            width: 100%;
+            padding: 7px 9px;
+            border: 0.5px solid #e5e7eb;
+            border-radius: 8px;
+            background: #ffffff;
+            color: #10b981;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+        .adv {
+            padding: 12px;
+            border: 0.5px dashed #f59e0b;
+            border-radius: 8px;
+            background: #fffbeb;
+            margin-top: 6px;
+        }
+        .adv-lbl {
+            font-size: 11px;
+            font-weight: 500;
+            color: #b45309;
+            margin-bottom: 8px;
+        }
+        .qrow {
+            display: flex;
+            gap: 5px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+        .qb {
+            flex: 1;
+            min-width: 40px;
+            padding: 5px 7px;
+            border: 0.5px solid #d1d5db;
+            background: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 11px;
+            text-align: center;
+            transition: 0.15s;
+            font-weight: 500;
+            user-select: none;
+        }
+        .qb:hover {
+            background: #f0f4ff;
+            border-color: #93bbfd;
+        }
+        .qb.rst {
+            border-color: #fca5a5;
+            background: #fee2e2;
+            color: #7f1d1d;
+        }
+        .qb.rst:hover {
+            background: #fecaca;
+        }
+        hr {
+            border: none;
+            border-top: 0.5px solid #e5e7eb;
+            margin: 12px 0;
+        }
+        .varea {
+            background: white;
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+        .st-badge {
+            margin-top: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: #f3f4f6;
+            color: #1f2937;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .stokes-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            width: 100%;
+            margin-top: 8px;
+        }
+        .sk {
+            background: #f9fafb;
+            border-radius: 8px;
+            padding: 8px 4px;
+            text-align: center;
+        }
+        .sk-lbl {
+            font-size: 10px;
+            color: #9ca3af;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            letter-spacing: 0.5px;
+        }
+        .sk-val {
+            font-size: 15px;
+            font-weight: 500;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+        }
+        .sk-bar-bg {
+            height: 3px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            margin-top: 4px;
+            overflow: hidden;
+        }
+        .sk-bar {
+            height: 100%;
+            border-radius: 2px;
+            transition: width 0.25s;
+        }
+        .legend-row {
+            display: flex;
+            gap: 14px;
+            margin-top: 10px;
+            font-size: 11px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .dot {
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 3px;
+            vertical-align: middle;
+        }
+        .meter {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 20px;
+            background: #1e293b;
+            color: #60a5fa;
+            padding: 7px 16px;
+            border-radius: 8px;
+            margin-top: 4px;
+            letter-spacing: 1px;
+            text-align: center;
+        }
+        .mst {
+            font-size: 13px;
+            font-weight: 500;
+            margin-top: 2px;
+            text-align: center;
+        }
+        .ok {
+            color: #10b981;
+            font-weight: 600;
+        }
+        .no {
+            color: #ef4444;
+            font-weight: 600;
+        }
+        .abtn {
+            width: auto;
+            padding: 8px 18px;
+            border: 0.5px solid #d1d5db;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.15s;
+            margin-top: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-weight: 500;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .abtn:hover {
+            background: #f0f4ff;
+            border-color: #93bbfd;
+        }
+        .abtn.primary {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        .abtn.primary:hover {
+            background: #2563eb;
+        }
+        .abtn.poincare-btn {
+            background: #faf5ff;
+            border-color: #c4b5fd;
+            color: #6d28d9;
+            font-weight: 600;
+            letter-spacing: 0.3s;
+            transition: all 0.2s;
+            font-size: 14px;
+            padding: 10px 22px;
+        }
+        .abtn.poincare-btn:hover {
+            background: #ede9fe;
+            border-color: #8b5cf6;
+            box-shadow: 0 2px 10px rgba(139, 92, 246, 0.25);
+        }
+        .abtn.reset-btn {
+            background: #fff5f5;
+            border-color: #fca5a5;
+            color: #b91c1c;
+            font-weight: 500;
+        }
+        .abtn.reset-btn:hover {
+            background: #fee2e2;
+            border-color: #f87171;
+        }
+        .abtn.view-btn {
+            background: #f0f9ff;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+            font-weight: 500;
+        }
+        .abtn.view-btn:hover {
+            background: #dbeafe;
+            border-color: #60a5fa;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 8px;
+        }
+        .btn-row .abtn {
+            flex: 0 1 auto;
+            margin-top: 0;
+        }
+        .hint {
+            font-size: 11px;
+            color: #9ca3af;
+            margin-top: 3px;
+            line-height: 1.4;
+            text-align: center;
+        }
+        .formula {
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            font-size: 11px;
+            background: #f9fafb;
+            padding: 6px 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            line-height: 1.6;
+            color: #374151;
+            text-align: center;
+        }
+        .section-h {
+            font-size: 13px;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 6px;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .extra-info {
+            font-size: 12px;
+            background: #f0f9ff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            margin-top: 4px;
+            width: 100%;
+            text-align: center;
+        }
+        .intensity-bar {
+            width: 100%;
+            height: 6px;
+            background: #e5e7eb;
+            border-radius: 3px;
+            margin: 4px 0;
+            overflow: hidden;
+        }
+        .intensity-fill {
+            height: 100%;
+            width: 0%;
+            background: #3b82f6;
+            border-radius: 3px;
+            transition: width 0.1s;
+        }
+
+        /* 庞加莱球全宽区域 */
+        .poincare-fullwidth {
+            margin-top: 22px;
+            background: var(--poincare-bg);
+            border-radius: var(--radius);
+            border: 0.5px solid var(--border);
+            padding: 20px 16px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.02);
+        }
+        .poincare-canvas-wrapper {
+            position: relative;
+            display: inline-block;
+            border-radius: 12px;
+            cursor: grab;
+            touch-action: none;
+            background: #ffffff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
+            max-width: 100%;
+        }
+        .poincare-canvas-wrapper:active {
+            cursor: grabbing;
+        }
+        .poincare-canvas-wrapper.grabbing {
+            cursor: grabbing;
+        }
+        .poincare-history {
+            width: 100%;
+            max-width: 480px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-size: 11px;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            border: 0.5px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            background: #ffffff;
+            text-align: left;
+            line-height: 1.7;
+            margin: 8px auto 0;
+        }
+        .poincare-history .entry {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 3px 0;
+            border-bottom: 0.5px solid #f3f4f6;
+        }
+        .poincare-history .entry:last-child {
+            border-bottom: none;
+        }
+        .poincare-history .color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .poincare-history .entry-text {
+            color: #374151;
+            font-size: 10.5px;
+        }
+        .poincare-empty {
+            color: #c5c9cd;
+            text-align: center;
+            padding: 12px;
+            font-style: italic;
+        }
+        .zoom-indicator {
+            font-size: 10px;
+            color: #6b7280;
+            font-family: 'SF Mono', 'Fira Code', 'Consolas', monospace;
+            text-align: center;
+            margin-top: 2px;
+            background: #f1f5f9;
+            padding: 3px 12px;
+            border-radius: 12px;
+        }
+        canvas {
+            display: block;
+            max-width: 100%;
+            height: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>光的偏振的综合实验研究</h1>
+    <div class="tabs">
+        <button class="tb on" data-panel="e1">1. 波片与偏振态</button>
+        <button class="tb" data-panel="e2">2. 旋光浓度测量</button>
+        <button class="tb" data-panel="e3">3. 双折射干涉谱</button>
+    </div>
+
+    <!-- 面板1：波片与偏振态 -->
+    <div id="e1" class="panel on">
+        <p class="ph">琼斯矩阵引擎：计算理想/非理想波片作用后的偏振态，显示李萨如轨迹与斯托克斯参数。下方大型庞加莱球支持拖拽旋转和缩放，可记录多个偏振态进行对比。</p>
+        <div class="grid2">
+            <div class="ctrl">
+                <div class="cg">
+                    <div class="row-lbl">波片类型</div>
+                    <select id="wpType">
+                        <option value="90">λ/4 波片（90°）</option>
+                        <option value="180">λ/2 波片（180°）</option>
+                    </select>
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">线偏振光方位角 α <span id="vPol" class="val">45°</span></div>
+                    <input type="range" id="polA" min="0" max="180" value="45" step="1">
+                    <div class="qrow">
+                        <button class="qb" data-pol="linear">线偏振</button>
+                        <button class="qb" data-pol="circular">圆偏振</button>
+                        <button class="qb" data-pol="elliptical">椭圆偏振</button>
+                        <button class="qb rst" data-pol="reset">重置</button>
+                    </div>
+                </div>
+                <hr>
+                <div class="adv">
+                    <div class="adv-lbl">非理想特性参数</div>
+                    <div class="row-lbl">快轴透过率 T<sub>f</sub> <span id="vTf" class="val">1.00</span></div>
+                    <input type="range" id="tFast" min="0.5" max="1" step="0.01" value="1">
+                    <div class="row-lbl" style="margin-top:8px">慢轴透过率 T<sub>s</sub> <span id="vTs" class="val">1.00</span></div>
+                    <input type="range" id="tSlow" min="0.5" max="1" step="0.01" value="1">
+                    <div class="row-lbl" style="margin-top:8px">相位延迟误差 Δδ <span id="vPE" class="val">+0°</span></div>
+                    <input type="range" id="phErr" min="-15" max="15" step="1" value="0">
+                </div>
+                <div class="formula" style="margin-top:10px">E<sub>x</sub> = T<sub>f</sub>·cosα·cos(ωt)<br>E<sub>y</sub> = T<sub>s</sub>·sinα·cos(ωt − δ − Δδ)</div>
+            </div>
+            <div class="varea">
+                <canvas id="lissajousCanvas" width="280" height="280" style="width:280px;height:280px" aria-label="偏振李萨如轨迹"></canvas>
+                <div id="polExtra" class="extra-info">方位角: --° &nbsp;|&nbsp; 椭圆率: --</div>
+                <div id="polSt" class="st-badge">计算中…</div>
+                <div class="stokes-grid">
+                    <div class="sk"><div class="sk-lbl">S₀</div><div class="sk-val" id="s0v">—</div><div class="sk-bar-bg"><div class="sk-bar" id="s0b" style="width:100%;background:#3b82f6"></div></div></div>
+                    <div class="sk"><div class="sk-lbl">S₁</div><div class="sk-val" id="s1v">—</div><div class="sk-bar-bg"><div class="sk-bar" id="s1b" style="background:#10b981"></div></div></div>
+                    <div class="sk"><div class="sk-lbl">S₂</div><div class="sk-val" id="s2v">—</div><div class="sk-bar-bg"><div class="sk-bar" id="s2b" style="background:#f97316"></div></div></div>
+                    <div class="sk"><div class="sk-lbl">S₃</div><div class="sk-val" id="s3v">—</div><div class="sk-bar-bg"><div class="sk-bar" id="s3b" style="background:#7c3aed"></div></div></div>
+                </div>
+                <p class="hint">S₁: 线偏(H/V) S₂: 45°线偏 S₃: 圆偏</p>
+            </div>
+        </div>
+
+        <!-- 庞加莱球全宽区域 -->
+        <div class="poincare-fullwidth" id="poincareFullwidth">
+            <div class="section-h">🌐 庞加莱球 · 偏振态记录与交互</div>
+            <p class="hint" style="margin-top:-6px;margin-bottom:8px;">🖱️ 鼠标拖拽旋转 &nbsp;|&nbsp; 滚轮缩放 &nbsp;|&nbsp; 触摸屏单指旋转/双指缩放</p>
+            <button class="abtn poincare-btn" id="addToPoincare" title="将当前斯托克斯参数添加到庞加莱球">📍 记录当前偏振态到庞加莱球</button>
+            <div class="poincare-canvas-wrapper" id="poincareWrapper">
+                <canvas id="poincareCanvas" width="420" height="420" aria-label="可交互庞加莱球" style="width:100%; max-width:420px; height:auto; aspect-ratio:1/1;"></canvas>
+            </div>
+            <div class="zoom-indicator" id="zoomIndicator">缩放: 100% | 视角: 25° / 22°</div>
+            <p class="hint">球面坐标：方位角=atan2(S₂,S₁) 仰角=asin(S₃)<br>○ 虚线预览点 &nbsp;|&nbsp; ● 实心已记录点（前半球亮，后半球暗）</p>
+            <div id="poincareHistory" class="poincare-history">
+                <div class="poincare-empty">尚未记录偏振态，点击上方按钮添加</div>
+            </div>
+            <div class="btn-row">
+                <button class="abtn view-btn" id="resetPoincareView" title="恢复默认旋转角度和缩放">🔄 重置视角</button>
+                <button class="abtn reset-btn" id="resetPoincare" title="清除所有已记录的偏振态点">🗑️ 清除记录点</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 面板2：旋光浓度测量 -->
+    <div id="e2" class="panel">
+        <p class="ph">旋光仪模拟：蔗糖溶液使偏振面旋转 α = [α]·L·c，检偏器角度（0°=水平轴）消光时反推浓度。</p>
+        <div class="grid2">
+            <div class="ctrl">
+                <div class="cg" style="padding:10px;border-left:2px solid #3b82f6;background:#eff6ff;border-radius:0 8px 8px 0">
+                    <div class="row-lbl">未知溶液真实浓度 <span id="vConc" class="val">15.0%</span></div>
+                    <input type="range" id="trConc" min="5" max="40" step="0.1" value="15">
+                    <p class="hint">模拟真实浓度（未知量），由消光点反推</p>
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">光路长度 L <span id="vL" class="val">1.0 dm</span></div>
+                    <input type="range" id="pathL" min="0.5" max="3" step="0.5" value="1">
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">检偏器角度 θ (0°=水平) <span id="vAna" class="val">0.00°</span></div>
+                    <input type="range" id="anaA" min="0" max="180" step="0.5" value="0">
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">推算浓度（消光后）</div>
+                    <input type="text" id="calcC" placeholder="调节至消光后自动计算…" readonly>
+                </div>
+                <button class="abtn" id="autoExtinct">✓ 自动定位消光点</button>
+                <div class="formula">α = [α]·L·c [α]蔗糖 = 66.5 °·dm⁻¹·(g/100mL)⁻¹<br>消光时：检偏器角度 = 旋光角 ± 90° (mod 180°)</div>
+            </div>
+            <div class="varea">
+                <canvas id="polarCanvas" width="280" height="280" style="width:280px;height:280px" aria-label="偏振矢量图"></canvas>
+                <div class="legend-row">
+                    <span><span class="dot" style="background:#2563eb"></span>入射偏振(0°)</span>
+                    <span><span class="dot" style="background:#16a34a"></span>出射偏振(α)</span>
+                    <span><span class="dot" style="background:#f59e0b"></span>检偏器轴</span>
+                </div>
+                <p class="hint">检偏器轴与出射偏振夹角越小越亮，正交（90°）时完全消光</p>
+                <div class="meter" id="angMtr">—</div>
+                <div id="intensityArea" style="width:100%; margin-top:4px;">
+                    <div class="row-lbl">当前相对光强 <span id="intensityVal" class="val">0.00</span></div>
+                    <div class="intensity-bar"><div id="intensityFill" class="intensity-fill" style="width:0%"></div></div>
+                </div>
+                <div id="mSt" class="mst"></div>
+                <div style="width:100%;margin-top:12px;padding-top:12px;border-top:0.5px solid #e5e7eb">
+                    <div class="section-h">旋光角 α 随 L 变化（当前浓度）</div>
+                    <div style="height:100px"><canvas id="rotChart" role="img"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 面板3：双折射干涉谱 -->
+    <div id="e3" class="panel">
+        <p class="ph">白光偏振干涉：T(λ)=sin²(2θ)·sin²(φ/2)（正交）或 1−M·sin²(φ/2)（平行），φ=2πΔn·d/λ。</p>
+        <div class="grid3">
+            <div class="ctrl">
+                <div class="cg">
+                    <div class="row-lbl">晶体厚度 d (mm) <span id="vThk" class="val">1.50</span></div>
+                    <input type="range" id="thk" min="0.5" max="3" step="0.01" value="1.5">
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">双折射率差 Δn <span id="vBire" class="val">0.0090</span></div>
+                    <input type="range" id="bire" min="0.005" max="0.015" step="0.0001" value="0.009">
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">光轴方位角 θ <span id="vTheta" class="val">45°</span></div>
+                    <input type="range" id="axisAngle" min="0" max="90" step="1" value="45">
+                </div>
+                <div class="cg">
+                    <div class="row-lbl">起检关系</div>
+                    <select id="pSt">
+                        <option value="par">平行 ||</option>
+                        <option value="crs">正交 ⊥</option>
+                    </select>
+                </div>
+                <div class="sk" style="margin-top:4px">
+                    <div class="sk-lbl">调制度 M = sin²(2θ)</div>
+                    <div class="sk-val" id="vMod">1.000</div>
+                    <div class="sk-bar-bg"><div class="sk-bar" id="modBar" style="width:100%;background:#f59e0b"></div></div>
+                </div>
+                <div class="formula">φ = 2π·Δn·d / λ<br>T = M·sin²(φ/2) [正交] T = 1−M·sin²(φ/2) [平行]</div>
+                <button class="abtn primary" id="exportCSV">⬇ 导出光谱 CSV</button>
+            </div>
+            <div class="varea" style="gap:8px">
+                <div style="width:100%">
+                    <div class="section-h">透射光谱</div>
+                    <div style="height:220px"><canvas id="specChart" role="img"></canvas></div>
+                </div>
+                <div style="width:100%;padding-top:10px;border-top:0.5px solid #e5e7eb">
+                    <div class="section-h">相位差 φ(λ) 随波长变化</div>
+                    <div style="height:130px"><canvas id="phiChart" role="img"></canvas></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ==================== DOM 元素绑定 ====================
+            // 面板1
+            const wpType = document.getElementById('wpType');
+            const polA = document.getElementById('polA');
+            const tFast = document.getElementById('tFast');
+            const tSlow = document.getElementById('tSlow');
+            const phErr = document.getElementById('phErr');
+            const lissajousCanvas = document.getElementById('lissajousCanvas');
+            const ctxLiss = lissajousCanvas.getContext('2d');
+            const vPolSpan = document.getElementById('vPol');
+            const vTfSpan = document.getElementById('vTf');
+            const vTsSpan = document.getElementById('vTs');
+            const vPESpan = document.getElementById('vPE');
+            const polExtra = document.getElementById('polExtra');
+            const poincareCanvas = document.getElementById('poincareCanvas');
+            const ctxPoincare = poincareCanvas.getContext('2d');
+            const poincareWrapper = document.getElementById('poincareWrapper');
+            const poincareHistoryDiv = document.getElementById('poincareHistory');
+            const addToPoincareBtn = document.getElementById('addToPoincare');
+            const resetPoincareBtn = document.getElementById('resetPoincare');
+            const resetPoincareViewBtn = document.getElementById('resetPoincareView');
+            const zoomIndicator = document.getElementById('zoomIndicator');
+
+            // 面板2
+            const trConc = document.getElementById('trConc');
+            const pathL = document.getElementById('pathL');
+            const anaA = document.getElementById('anaA');
+            const vConcSpan = document.getElementById('vConc');
+            const vLSpan = document.getElementById('vL');
+            const vAnaSpan = document.getElementById('vAna');
+            const calcCInput = document.getElementById('calcC');
+            const mStDiv = document.getElementById('mSt');
+            const angMtrSpan = document.getElementById('angMtr');
+            const intensityValSpan = document.getElementById('intensityVal');
+            const intensityFillDiv = document.getElementById('intensityFill');
+            const polarCanvas = document.getElementById('polarCanvas');
+            const pCtx = polarCanvas.getContext('2d');
+
+            // 面板3
+            const thk = document.getElementById('thk');
+            const bire = document.getElementById('bire');
+            const axisAngle = document.getElementById('axisAngle');
+            const pSt = document.getElementById('pSt');
+            const vThkSpan = document.getElementById('vThk');
+            const vBireSpan = document.getElementById('vBire');
+            const vThetaSpan = document.getElementById('vTheta');
+            const vModSpan = document.getElementById('vMod');
+            const modBar = document.getElementById('modBar');
+
+            let rotChart, specChart, phiChart;
+            let specData = [];
+            let u3Timer = null;
+
+            // ==================== 庞加莱球数据 ====================
+            const poincarePalette = [
+                '#e74c3c', '#3498db', '#2ecc71', '#f39c12', '#9b59b6',
+                '#1abc9c', '#e67e22', '#2980b9', '#c0392b', '#27ae60',
+                '#8e44ad', '#16a085', '#d35400', '#2c3e50', '#e91e63',
+                '#00bcd4', '#ff5722', '#3f51b5', '#009688', '#ff6f00'
+            ];
+            let poincareHistory = [];
+            let poincareColorIndex = 0;
+            let currentNormS1 = null;
+            let currentNormS2 = null;
+            let currentNormS3 = null;
+
+            // ==================== 庞加莱球 旋转/缩放 状态 ====================
+            const DEFAULT_ALPHA = 25 * Math.PI / 180;
+            const DEFAULT_BETA = 22 * Math.PI / 180;
+            const DEFAULT_ZOOM = 1.0;
+            const ZOOM_MIN = 0.4;
+            const ZOOM_MAX = 3.0;
+            const ROTATION_SENSITIVITY = 0.006;
+
+            let poincareAlpha = DEFAULT_ALPHA;
+            let poincareBeta = DEFAULT_BETA;
+            let poincareZoom = DEFAULT_ZOOM;
+
+            let isDragging = false;
+            let dragLastX = 0;
+            let dragLastY = 0;
+
+            let touchPinchDist0 = 0;
+            let touchPinchZoom0 = 1;
+            let isPinching = false;
+
+            // ==================== 庞加莱球绘制参数 (420x420 canvas) ====================
+            const PCX = 210;
+            const PCY = 210;
+            const PR = 170; // 基础半径
+
+            function getEffectivePR() {
+                return PR * poincareZoom;
+            }
+
+            function project3D(s1, s2, s3) {
+                const cosA = Math.cos(poincareAlpha);
+                const sinA = Math.sin(poincareAlpha);
+                const cosB = Math.cos(poincareBeta);
+                const sinB = Math.sin(poincareBeta);
+                const effPR = getEffectivePR();
+                const x1 = s1 * cosA - s2 * sinA;
+                const y1 = s1 * sinA + s2 * cosA;
+                const z1 = s3;
+                const x2 = x1;
+                const y2 = y1 * cosB - z1 * sinB;
+                const z2 = y1 * sinB + z1 * cosB;
+                return { px: PCX + x2 * effPR, py: PCY - y2 * effPR, depth: z2 };
+            }
+
+            function updateZoomIndicator() {
+                const zoomPct = Math.round(poincareZoom * 100);
+                const alphaDeg = Math.round(poincareAlpha * 180 / Math.PI);
+                const betaDeg = Math.round(poincareBeta * 180 / Math.PI);
+                zoomIndicator.textContent = `缩放: ${zoomPct}% | 视角: ${alphaDeg}° / ${betaDeg}°`;
+            }
+
+            function drawPoincareBall() {
+                const w = poincareCanvas.width;
+                const h = poincareCanvas.height;
+                const effPR = getEffectivePR();
+                ctxPoincare.clearRect(0, 0, w, h);
+                ctxPoincare.save();
+
+                // 球体背景
+                ctxPoincare.beginPath();
+                ctxPoincare.arc(PCX, PCY, effPR, 0, Math.PI * 2);
+                ctxPoincare.fillStyle = 'rgba(245,248,255,0.85)';
+                ctxPoincare.fill();
+                ctxPoincare.strokeStyle = '#c5c9d4';
+                ctxPoincare.lineWidth = 1.4;
+                ctxPoincare.stroke();
+
+                // 赤道
+                ctxPoincare.beginPath();
+                const eqSteps = 250;
+                for (let i = 0; i <= eqSteps; i++) {
+                    const phi = (i / eqSteps) * Math.PI * 2;
+                    const proj = project3D(Math.cos(phi), Math.sin(phi), 0);
+                    if (i === 0) ctxPoincare.moveTo(proj.px, proj.py);
+                    else ctxPoincare.lineTo(proj.px, proj.py);
+                }
+                ctxPoincare.strokeStyle = '#d5d9e0';
+                ctxPoincare.lineWidth = 1.1;
+                ctxPoincare.setLineDash([5, 6]);
+                ctxPoincare.stroke();
+                ctxPoincare.setLineDash([]);
+
+                // S2=0 经线
+                ctxPoincare.beginPath();
+                for (let i = 0; i <= 250; i++) {
+                    const psi = (i / 250) * Math.PI * 2;
+                    const proj = project3D(Math.cos(psi), 0, Math.sin(psi));
+                    if (i === 0) ctxPoincare.moveTo(proj.px, proj.py);
+                    else ctxPoincare.lineTo(proj.px, proj.py);
+                }
+                ctxPoincare.strokeStyle = '#d5d9e0';
+                ctxPoincare.lineWidth = 0.8;
+                ctxPoincare.setLineDash([4, 7]);
+                ctxPoincare.stroke();
+                ctxPoincare.setLineDash([]);
+
+                // S1=0 经线
+                ctxPoincare.beginPath();
+                for (let i = 0; i <= 250; i++) {
+                    const psi = (i / 250) * Math.PI * 2;
+                    const proj = project3D(0, Math.cos(psi), Math.sin(psi));
+                    if (i === 0) ctxPoincare.moveTo(proj.px, proj.py);
+                    else ctxPoincare.lineTo(proj.px, proj.py);
+                }
+                ctxPoincare.strokeStyle = '#d5d9e0';
+                ctxPoincare.lineWidth = 0.8;
+                ctxPoincare.setLineDash([4, 7]);
+                ctxPoincare.stroke();
+                ctxPoincare.setLineDash([]);
+
+                // 纬线
+                for (const h of [-0.8, -0.5, 0.5, 0.8]) {
+                    const rPlane = Math.sqrt(Math.max(0, 1 - h * h));
+                    ctxPoincare.beginPath();
+                    for (let i = 0; i <= 220; i++) {
+                        const phi = (i / 220) * Math.PI * 2;
+                        const proj = project3D(rPlane * Math.cos(phi), rPlane * Math.sin(phi), h);
+                        if (i === 0) ctxPoincare.moveTo(proj.px, proj.py);
+                        else ctxPoincare.lineTo(proj.px, proj.py);
+                    }
+                    ctxPoincare.strokeStyle = '#e8ebf0';
+                    ctxPoincare.lineWidth = 0.5;
+                    ctxPoincare.setLineDash([2, 9]);
+                    ctxPoincare.stroke();
+                    ctxPoincare.setLineDash([]);
+                }
+
+                // 轴标签
+                const axesLabels = [
+                    { s1: 1, s2: 0, s3: 0, label: 'S₁', offsetX: 20, offsetY: -6, color: '#10b981' },
+                    { s1: -1, s2: 0, s3: 0, label: '−S₁', offsetX: -36, offsetY: -6, color: '#10b981' },
+                    { s1: 0, s2: 1, s3: 0, label: 'S₂', offsetX: -8, offsetY: -22, color: '#f97316' },
+                    { s1: 0, s2: -1, s3: 0, label: '−S₂', offsetX: -8, offsetY: 26, color: '#f97316' },
+                    { s1: 0, s2: 0, s3: 1, label: 'S₃(RCP)', offsetX: -26, offsetY: -14, color: '#7c3aed' },
+                    { s1: 0, s2: 0, s3: -1, label: '−S₃(LCP)', offsetX: -26, offsetY: 20, color: '#7c3aed' },
+                ];
+                ctxPoincare.font = 'bold 11px system-ui';
+                ctxPoincare.textAlign = 'center';
+                for (const al of axesLabels) {
+                    const proj = project3D(al.s1, al.s2, al.s3);
+                    ctxPoincare.fillStyle = al.color;
+                    ctxPoincare.fillText(al.label, proj.px + al.offsetX, proj.py + al.offsetY);
+                    ctxPoincare.beginPath();
+                    ctxPoincare.arc(proj.px, proj.py, 3.2, 0, 2 * Math.PI);
+                    ctxPoincare.fillStyle = al.color;
+                    ctxPoincare.fill();
+                }
+
+                // 历史点
+                for (const hp of poincareHistory) {
+                    const proj = project3D(hp.s1, hp.s2, hp.s3);
+                    const isFront = proj.depth >= -0.02;
+                    const dotR = Math.max(4.5, 8.5 * Math.min(poincareZoom, 1.8));
+                    ctxPoincare.beginPath();
+                    ctxPoincare.arc(proj.px, proj.py, isFront ? dotR : dotR * 0.8, 0, 2 * Math.PI);
+                    ctxPoincare.fillStyle = hp.color;
+                    ctxPoincare.globalAlpha = isFront ? 0.92 : 0.40;
+                    ctxPoincare.fill();
+                    ctxPoincare.strokeStyle = isFront ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.15)';
+                    ctxPoincare.lineWidth = 1.2;
+                    ctxPoincare.stroke();
+                    ctxPoincare.globalAlpha = 1;
+                }
+
+                // 当前预览点
+                if (currentNormS1 !== null && currentNormS2 !== null && currentNormS3 !== null) {
+                    const mag = Math.sqrt(currentNormS1 ** 2 + currentNormS2 ** 2 + currentNormS3 ** 2);
+                    if (mag > 0.001) {
+                        const us1 = currentNormS1 / mag;
+                        const us2 = currentNormS2 / mag;
+                        const us3 = currentNormS3 / mag;
+                        const proj = project3D(us1, us2, us3);
+                        const isFront = proj.depth >= -0.02;
+                        const previewR = Math.max(5, 9 * Math.min(poincareZoom, 1.8));
+                        ctxPoincare.beginPath();
+                        ctxPoincare.arc(proj.px, proj.py, previewR, 0, 2 * Math.PI);
+                        ctxPoincare.setLineDash([4, 4]);
+                        ctxPoincare.strokeStyle = isFront ? 'rgba(80,80,120,0.75)' : 'rgba(80,80,120,0.35)';
+                        ctxPoincare.lineWidth = 2.2;
+                        ctxPoincare.stroke();
+                        ctxPoincare.setLineDash([]);
+                        ctxPoincare.beginPath();
+                        ctxPoincare.moveTo(proj.px - 7, proj.py);
+                        ctxPoincare.lineTo(proj.px + 7, proj.py);
+                        ctxPoincare.moveTo(proj.px, proj.py - 7);
+                        ctxPoincare.lineTo(proj.px, proj.py + 7);
+                        ctxPoincare.strokeStyle = isFront ? 'rgba(70,70,100,0.6)' : 'rgba(70,70,100,0.25)';
+                        ctxPoincare.lineWidth = 1;
+                        ctxPoincare.stroke();
+                    }
+                }
+
+                ctxPoincare.beginPath();
+                ctxPoincare.arc(PCX, PCY, 3, 0, 2 * Math.PI);
+                ctxPoincare.fillStyle = '#9ca3af';
+                ctxPoincare.fill();
+                ctxPoincare.restore();
+                updateZoomIndicator();
+            }
+
+            function updatePoincareHistoryUI() {
+                if (poincareHistory.length === 0) {
+                    poincareHistoryDiv.innerHTML = '<div class="poincare-empty">尚未记录偏振态，点击上方按钮添加</div>';
+                } else {
+                    let html = '';
+                    for (let i = 0; i < poincareHistory.length; i++) {
+                        const hp = poincareHistory[i];
+                        html += `<div class="entry">
+                            <span class="color-dot" style="background:${hp.color};"></span>
+                            <span class="entry-text"><b>#${i+1}</b> S₁=${hp.s1.toFixed(3)} S₂=${hp.s2.toFixed(3)} S₃=${hp.s3.toFixed(3)} | 方位角=${hp.azimuthDeg.toFixed(1)}° 仰角=${hp.elevationDeg.toFixed(1)}°</span>
+                        </div>`;
+                    }
+                    poincareHistoryDiv.innerHTML = html;
+                }
+            }
+
+            function addCurrentToPoincare() {
+                if (currentNormS1 === null || currentNormS2 === null || currentNormS3 === null) return;
+                const mag = Math.sqrt(currentNormS1 ** 2 + currentNormS2 ** 2 + currentNormS3 ** 2);
+                if (mag < 0.0001) return;
+                const us1 = currentNormS1 / mag;
+                const us2 = currentNormS2 / mag;
+                const us3 = currentNormS3 / mag;
+                const azimuthDeg = Math.atan2(us2, us1) * 180 / Math.PI;
+                const elevationDeg = Math.asin(Math.max(-1, Math.min(1, us3))) * 180 / Math.PI;
+                const color = poincarePalette[poincareColorIndex % poincarePalette.length];
+                poincareHistory.push({ s1: us1, s2: us2, s3: us3, color, azimuthDeg, elevationDeg });
+                poincareColorIndex++;
+                drawPoincareBall();
+                updatePoincareHistoryUI();
+                document.getElementById('poincareFullwidth').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+
+            function resetPoincareRecords() {
+                poincareHistory = [];
+                poincareColorIndex = 0;
+                drawPoincareBall();
+                updatePoincareHistoryUI();
+            }
+
+            function resetPoincareView() {
+                poincareAlpha = DEFAULT_ALPHA;
+                poincareBeta = DEFAULT_BETA;
+                poincareZoom = DEFAULT_ZOOM;
+                drawPoincareBall();
+            }
+
+            // ==================== 庞加莱球交互 ====================
+            function getCanvasCoords(e) {
+                const rect = poincareCanvas.getBoundingClientRect();
+                const scaleX = poincareCanvas.width / rect.width;
+                const scaleY = poincareCanvas.height / rect.height;
+                return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+            }
+
+            function onPointerDown(e) {
+                if (e.type === 'touchstart') {
+                    if (e.touches.length === 1) {
+                        isPinching = false;
+                        const coords = getCanvasCoords(e.touches[0]);
+                        isDragging = true;
+                        dragLastX = coords.x;
+                        dragLastY = coords.y;
+                        poincareWrapper.classList.add('grabbing');
+                        e.preventDefault();
+                    } else if (e.touches.length === 2) {
+                        isDragging = false;
+                        isPinching = true;
+                        const c1 = getCanvasCoords(e.touches[0]);
+                        const c2 = getCanvasCoords(e.touches[1]);
+                        touchPinchDist0 = Math.hypot(c2.x - c1.x, c2.y - c1.y);
+                        touchPinchZoom0 = poincareZoom;
+                        poincareWrapper.classList.remove('grabbing');
+                        e.preventDefault();
+                    }
+                } else {
+                    isPinching = false;
+                    const coords = getCanvasCoords(e);
+                    isDragging = true;
+                    dragLastX = coords.x;
+                    dragLastY = coords.y;
+                    poincareWrapper.classList.add('grabbing');
+                    e.preventDefault();
+                }
+            }
+
+            function onPointerMove(e) {
+                if (isPinching && e.type === 'touchmove' && e.touches.length === 2) {
+                    const c1 = getCanvasCoords(e.touches[0]);
+                    const c2 = getCanvasCoords(e.touches[1]);
+                    const dist = Math.hypot(c2.x - c1.x, c2.y - c1.y);
+                    if (touchPinchDist0 > 0) {
+                        poincareZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, touchPinchZoom0 * (dist / touchPinchDist0)));
+                        drawPoincareBall();
+                    }
+                    e.preventDefault();
+                    return;
+                }
+                if (!isDragging) return;
+                let clientX, clientY;
+                if (e.type === 'touchmove') {
+                    if (e.touches.length !== 1) return;
+                    const coords = getCanvasCoords(e.touches[0]);
+                    clientX = coords.x;
+                    clientY = coords.y;
+                } else {
+                    const coords = getCanvasCoords(e);
+                    clientX = coords.x;
+                    clientY = coords.y;
+                }
+                const dx = clientX - dragLastX;
+                const dy = clientY - dragLastY;
+                dragLastX = clientX;
+                dragLastY = clientY;
+                poincareAlpha += dx * ROTATION_SENSITIVITY;
+                poincareBeta -= dy * ROTATION_SENSITIVITY;
+                poincareBeta = Math.max(-1.5, Math.min(1.5, poincareBeta));
+                poincareAlpha = poincareAlpha % (Math.PI * 2);
+                drawPoincareBall();
+                if (e.type === 'touchmove') e.preventDefault();
+            }
+
+            function onPointerUp() {
+                if (isDragging) { isDragging = false;
+                    poincareWrapper.classList.remove('grabbing'); }
+                if (isPinching) { isPinching = false;
+                    touchPinchDist0 = 0; }
+            }
+
+            function onWheel(e) {
+                e.preventDefault();
+                const factor = e.deltaY > 0 ? 0.93 : 1.075;
+                poincareZoom = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, poincareZoom * factor));
+                drawPoincareBall();
+            }
+
+            function bindPoincareEvents() {
+                poincareCanvas.addEventListener('mousedown', onPointerDown);
+                document.addEventListener('mousemove', (e) => { if (isDragging) onPointerMove(e); });
+                document.addEventListener('mouseup', onPointerUp);
+                poincareCanvas.addEventListener('wheel', onWheel, { passive: false });
+                poincareCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+                poincareCanvas.addEventListener('touchmove', onPointerMove, { passive: false });
+                poincareCanvas.addEventListener('touchend', onPointerUp);
+                poincareCanvas.addEventListener('touchcancel', onPointerUp);
+                poincareWrapper.addEventListener('wheel', onWheel, { passive: false });
+                poincareWrapper.addEventListener('touchmove', (e) => { if (isDragging || isPinching) e
+                .preventDefault(); }, { passive: false });
+            }
+
+            // ==================== 通用辅助 ====================
+            function toDeg(rad) { return rad * 180 / Math.PI; }
+
+            function toRad(deg) { return deg * Math.PI / 180; }
+
+            // ==================== 面板1：李萨如 + 斯托克斯 ====================
+            function drawLissajous(Ax, Ay, delta_rad) {
+                const w = lissajousCanvas.width,
+                    h = lissajousCanvas.height;
+                const cx = w / 2,
+                    cy = h / 2,
+                    scale = 110;
+                ctxLiss.clearRect(0, 0, w, h);
+                ctxLiss.save();
+                ctxLiss.strokeStyle = '#9ca3af';
+                ctxLiss.fillStyle = '#6b7280';
+                ctxLiss.font = '10px monospace';
+                ctxLiss.lineWidth = 0.8;
+                ctxLiss.beginPath();
+                ctxLiss.moveTo(20, cy);
+                ctxLiss.lineTo(w - 20, cy);
+                ctxLiss.moveTo(cx, 20);
+                ctxLiss.lineTo(cx, h - 20);
+                ctxLiss.stroke();
+                for (let x = -1; x <= 1; x += 0.5) {
+                    let px = cx + x * scale;
+                    if (px >= 20 && px <= w - 20) {
+                        ctxLiss.beginPath();
+                        ctxLiss.moveTo(px, cy - 3);
+                        ctxLiss.lineTo(px, cy + 3);
+                        ctxLiss.stroke();
+                        ctxLiss.fillText(x.toFixed(1), px - 6, cy - 5);
+                    }
+                }
+                for (let y = -1; y <= 1; y += 0.5) {
+                    let py = cy - y * scale;
+                    if (py >= 20 && py <= h - 20) {
+                        ctxLiss.beginPath();
+                        ctxLiss.moveTo(cx - 3, py);
+                        ctxLiss.lineTo(cx + 3, py);
+                        ctxLiss.stroke();
+                        ctxLiss.fillText(y.toFixed(1), cx + 8, py + 3);
+                    }
+                }
+                ctxLiss.fillText("E_x", w - 18, cy - 5);
+                ctxLiss.fillText("E_y", cx + 8, 18);
+                if (Ax < 1e-6 && Ay < 1e-6) { ctxLiss.restore(); return; }
+                ctxLiss.beginPath();
+                ctxLiss.strokeStyle = '#3b82f6';
+                ctxLiss.lineWidth = 2.2;
+                for (let t = 0; t <= Math.PI * 2 + 0.05; t += 0.035) {
+                    let ex = Ax * Math.cos(t);
+                    let ey = Ay * Math.cos(t - delta_rad);
+                    let px = cx + ex * scale;
+                    let py = cy - ey * scale;
+                    if (t === 0) ctxLiss.moveTo(px, py);
+                    else ctxLiss.lineTo(px, py);
+                }
+                ctxLiss.stroke();
+                ctxLiss.restore();
+            }
+
+            function computeStokesAndDraw() {
+                const alphaDeg = parseFloat(polA.value);
+                const alphaRad = toRad(alphaDeg);
+                const Tf = parseFloat(tFast.value);
+                const Ts = parseFloat(tSlow.value);
+                const pe = parseFloat(phErr.value);
+                const baseDelay = parseFloat(wpType.value);
+                const deltaRad = toRad(baseDelay + pe);
+                vPolSpan.textContent = alphaDeg + '°';
+                vTfSpan.textContent = Tf.toFixed(2);
+                vTsSpan.textContent = Ts.toFixed(2);
+                vPESpan.textContent = (pe >= 0 ? '+' : '') + pe + '°';
+                const Ax = Tf * Math.cos(alphaRad);
+                const Ay = Ts * Math.sin(alphaRad);
+                const S0 = Ax * Ax + Ay * Ay;
+                const S1 = Ax * Ax - Ay * Ay;
+                const S2 = 2 * Ax * Ay * Math.cos(deltaRad);
+                const S3 = 2 * Ax * Ay * Math.sin(deltaRad);
+                if (S0 > 1e-8) {
+                    const s1n = S1 / S0;
+                    const s2n = S2 / S0;
+                    const s3n = S3 / S0;
+                    document.getElementById('s0v').textContent = S0.toFixed(3);
+                    document.getElementById('s1v').textContent = s1n.toFixed(3);
+                    document.getElementById('s2v').textContent = s2n.toFixed(3);
+                    document.getElementById('s3v').textContent = s3n.toFixed(3);
+                    document.getElementById('s1b').style.width = Math.abs(s1n) * 100 + '%';
+                    document.getElementById('s2b').style.width = Math.abs(s2n) * 100 + '%';
+                    document.getElementById('s3b').style.width = Math.abs(s3n) * 100 + '%';
+                    currentNormS1 = s1n;
+                    currentNormS2 = s2n;
+                    currentNormS3 = s3n;
+                    let psi = 0.5 * Math.atan2(S2, S1);
+                    if (psi < 0) psi += Math.PI / 2;
+                    let chi = 0.5 * Math.asin(Math.min(0.999, Math.max(-0.999, s3n)));
+                    polExtra.innerHTML = `方位角: ${toDeg(psi).toFixed(1)}° &nbsp;|&nbsp; 椭圆率: ${toDeg(chi).toFixed(1)}°`;
+                    let typeStr = "";
+                    const absS3n = Math.abs(s3n);
+                    if (Math.abs(Ax) < 0.01 || Math.abs(Ay) < 0.01 || Math.abs(Math.sin(deltaRad)) < 0.02) typeStr = "线偏振光";
+                    else if (absS3n > 0.99 && Math.abs(Math.abs(Ax) - Math.abs(Ay)) < 0.01) typeStr = "圆偏振光";
+                    else if (Math.abs(Math.abs(deltaRad) - Math.PI / 2) < 0.05 && Math.abs(Math.abs(Ax) - Math.abs(Ay)) < 0.01)
+                        typeStr = "正椭圆偏振光";
+                    else typeStr = "椭圆偏振光";
+                    if (Tf < 0.999 || Ts < 0.999 || Math.abs(pe) > 0.5) typeStr += " (畸变)";
+                    document.getElementById('polSt').textContent = typeStr;
+                } else {
+                    polExtra.innerHTML = `方位角: -- &nbsp;|&nbsp; 椭圆率: --`;
+                    currentNormS1 = null;
+                    currentNormS2 = null;
+                    currentNormS3 = null;
+                }
+                drawLissajous(Ax, Ay, deltaRad);
+                drawPoincareBall();
+            }
+
+            // ==================== 面板2：旋光浓度 ====================
+            function drawPolarizationVectors(rotAngle, analyzerAngle) {
+                const w = polarCanvas.width,
+                    h = polarCanvas.height,
+                    cx = w / 2,
+                    cy = h / 2,
+                    R = 95;
+                pCtx.clearRect(0, 0, w, h);
+                pCtx.save();
+                pCtx.strokeStyle = '#cbd5e1';
+                pCtx.lineWidth = 1;
+                pCtx.beginPath();
+                pCtx.arc(cx, cy, R, 0, 2 * Math.PI);
+                pCtx.stroke();
+                for (let deg = 0; deg < 360; deg += 45) {
+                    let rad = toRad(deg - 90);
+                    pCtx.beginPath();
+                    pCtx.moveTo(cx + (R - 8) * Math.cos(rad), cy + (R - 8) * Math.sin(rad));
+                    pCtx.lineTo(cx + (R + 5) * Math.cos(rad), cy + (R + 5) * Math.sin(rad));
+                    pCtx.stroke();
+                    pCtx.fillStyle = '#6b7280';
+                    pCtx.font = '9px monospace';
+                    pCtx.fillText(deg + '°', cx + (R + 8) * Math.cos(rad) - 8, cy + (R + 8) * Math.sin(rad) + 4);
+                }
+
+                function line(angleDeg, color, lw = 2.5) {
+                    let rad = toRad(angleDeg - 90);
+                    pCtx.beginPath();
+                    pCtx.moveTo(cx, cy);
+                    pCtx.lineTo(cx + R * Math.cos(rad), cy + R * Math.sin(rad));
+                    pCtx.strokeStyle = color;
+                    pCtx.lineWidth = lw;
+                    pCtx.stroke();
+                }
+                line(0, '#2563eb', 2.2);
+                line(rotAngle, '#16a34a', 2.5);
+                line(analyzerAngle, '#f59e0b', 2.2);
+                pCtx.restore();
+            }
+
+            function updateRotPanel() {
+                const conc = parseFloat(trConc.value);
+                const L = parseFloat(pathL.value);
+                const SR = 66.5;
+                const rot = SR * L * (conc / 100);
+                const analyzerDeg = parseFloat(anaA.value);
+                vConcSpan.textContent = conc.toFixed(1) + '%';
+                vLSpan.textContent = L.toFixed(1) + ' dm';
+                vAnaSpan.textContent = analyzerDeg.toFixed(2) + '°';
+                let angleDiff = Math.abs(analyzerDeg - rot) % 180;
+                if (angleDiff > 90) angleDiff = 180 - angleDiff;
+                angMtrSpan.textContent = angleDiff.toFixed(2) + '°';
+                let intensity = Math.cos(toRad(angleDiff)) ** 2;
+                intensityValSpan.textContent = intensity.toFixed(4);
+                intensityFillDiv.style.width = (intensity * 100) + '%';
+                const isExtinct = Math.abs(angleDiff - 90) < 0.8;
+                if (isExtinct) {
+                    mStDiv.innerHTML = '<span class="ok">✓ 消光（正交）— 浓度已锁定</span>';
+                    let calcRot = analyzerDeg - 90;
+                    calcRot = ((calcRot % 180) + 180) % 180;
+                    let calcConc = (calcRot / (SR * L)) * 100;
+                    calcCInput.value = (calcConc >= 0 && calcConc < 200) ? calcConc.toFixed(2) + ' g/100mL' : '无法计算';
+                } else {
+                    mStDiv.innerHTML = `<span class="no">✗ 未消光，夹角 ${angleDiff.toFixed(2)}°（需90°）</span>`;
+                    calcCInput.value = '';
+                }
+                drawPolarizationVectors(rot, analyzerDeg);
+                updateRotChart(conc, SR, L);
+            }
+
+            function updateRotChart(conc, SR, curL) {
+                const Ls = [0.5, 1, 1.5, 2, 2.5, 3];
+                const rots = Ls.map(l => SR * l * (conc / 100));
+                const dots = Ls.map(l => Math.abs(l - curL) < 0.05 ? rots[Ls.indexOf(l)] : null);
+                if (!rotChart) {
+                    rotChart = new Chart(document.getElementById('rotChart').getContext('2d'), {
+                        type: 'line',
+                        data: {
+                            labels: Ls.map(l => l + 'dm'),
+                            datasets: [
+                                { label: '旋光角 α', data: rots, borderColor: '#16a34a', fill: true,
+                                    tension: 0.3, pointRadius: 3 },
+                                { label: '当前L', data: dots, borderColor: '#f97316', pointRadius: 6,
+                                    showLine: false, pointBackgroundColor: '#f97316' }
+                            ]
+                        },
+                        options: { responsive: true, maintainAspectRatio: false,
+                            plugins: { legend: { position: 'top', labels: { font: { size: 10 } } } } }
+                    });
+                } else {
+                    rotChart.data.datasets[0].data = rots;
+                    rotChart.data.datasets[1].data = dots;
+                    rotChart.update('none');
+                }
+            }
+
+            function autoExtinct() {
+                const conc = parseFloat(trConc.value);
+                const L = parseFloat(pathL.value);
+                const rot = 66.5 * L * (conc / 100);
+                anaA.value = ((rot + 90) % 180).toFixed(1);
+                updateRotPanel();
+            }
+
+            // ==================== 面板3：光谱 ====================
+            function computeSpectrum() {
+                const d_mm = parseFloat(thk.value);
+                const dn = parseFloat(bire.value);
+                const thetaDeg = parseFloat(axisAngle.value);
+                const isParallel = pSt.value === 'par';
+                vThkSpan.textContent = d_mm.toFixed(2);
+                vBireSpan.textContent = dn.toFixed(4);
+                vThetaSpan.textContent = thetaDeg + '°';
+                const M = Math.sin(toRad(2 * thetaDeg)) ** 2;
+                vModSpan.textContent = M.toFixed(3);
+                modBar.style.width = (M * 100).toFixed(1) + '%';
+                const d_nm = d_mm * 1e6;
+                const wls = [],
+                    trans = [],
+                    phis = [];
+                specData = [];
+                for (let lam = 400; lam <= 800; lam++) {
+                    const phi = 2 * Math.PI * dn * d_nm / lam;
+                    let I = isParallel ? 1 - M * Math.sin(phi / 2) ** 2 : M * Math.sin(phi / 2) ** 2;
+                    wls.push(lam);
+                    trans.push(Math.min(1, Math.max(0, I)));
+                    phis.push(phi);
+                    specData.push({ w: lam, i: I, phi });
+                }
+                const borderCol = isParallel ? '#3b82f6' : '#7c3aed';
+                if (!specChart) {
+                    specChart = new Chart(document.getElementById('specChart').getContext('2d'), {
+                        type: 'line',
+                        data: { labels: wls,
+                            datasets: [{ label: '透射率', data: trans, borderColor: borderCol, fill: true,
+                                pointRadius: 0, tension: 0.1 }] },
+                        options: { responsive: true, maintainAspectRatio: false,
+                            scales: { x: { title: { display: true, text: 'λ (nm)' } },
+                                y: { title: { display: true, text: 'T' }, min: 0, max: 1.05 } } }
+                    });
+                } else {
+                    specChart.data.datasets[0].data = trans;
+                    specChart.data.datasets[0].borderColor = borderCol;
+                    specChart.update('none');
+                }
+                if (!phiChart) {
+                    phiChart = new Chart(document.getElementById('phiChart').getContext('2d'), {
+                        type: 'line',
+                        data: { labels: wls,
+                            datasets: [{ label: 'φ(λ)', data: phis, borderColor: '#f97316', fill: true,
+                                pointRadius: 0, tension: 0.1 }] },
+                        options: { responsive: true, maintainAspectRatio: false,
+                            scales: { x: { title: { display: true, text: 'λ (nm)' } },
+                                y: { title: { display: true, text: 'φ (rad)' } } } }
+                    });
+                } else {
+                    phiChart.data.datasets[0].data = phis;
+                    phiChart.update('none');
+                }
+            }
+
+            function debouncedU3() { clearTimeout(u3Timer);
+                u3Timer = setTimeout(computeSpectrum, 20); }
+
+            function exportCSV() {
+                if (!specData.length) return;
+                let csv = '\uFEFF波长 (nm),透射率,相位差 (rad)\n';
+                specData.forEach(r => csv += `${r.w},${r.i.toFixed(6)},${r.phi.toFixed(6)}\n`);
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = `interference_${thk.value}mm.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(a.href);
+            }
+
+            // ==================== 事件绑定 ====================
+            function bindEvents() {
+                wpType.addEventListener('input', computeStokesAndDraw);
+                polA.addEventListener('input', computeStokesAndDraw);
+                tFast.addEventListener('input', computeStokesAndDraw);
+                tSlow.addEventListener('input', computeStokesAndDraw);
+                phErr.addEventListener('input', computeStokesAndDraw);
+                document.querySelectorAll('.qb[data-pol]').forEach(btn => btn.addEventListener('click', () => {
+                    const m = btn.dataset.pol;
+                    if (m === 'linear') { wpType.value = '90';
+                        polA.value = 0;
+                        tFast.value = 1;
+                        tSlow.value = 1;
+                        phErr.value = 0; } else if (m === 'circular') { wpType.value = '90';
+                        polA.value = 45;
+                        tFast.value = 1;
+                        tSlow.value = 1;
+                        phErr.value = 0; } else if (m === 'elliptical') { wpType.value = '90';
+                        polA.value = 30;
+                        tFast.value = 1;
+                        tSlow.value = 1;
+                        phErr.value = 0; } else { wpType.value = '90';
+                        polA.value = 45;
+                        tFast.value = 1;
+                        tSlow.value = 1;
+                        phErr.value = 0; }
+                    computeStokesAndDraw();
+                }));
+                addToPoincareBtn.addEventListener('click', addCurrentToPoincare);
+                resetPoincareBtn.addEventListener('click', resetPoincareRecords);
+                resetPoincareViewBtn.addEventListener('click', resetPoincareView);
+                bindPoincareEvents();
+                trConc.addEventListener('input', updateRotPanel);
+                pathL.addEventListener('input', updateRotPanel);
+                anaA.addEventListener('input', updateRotPanel);
+                document.getElementById('autoExtinct').addEventListener('click', autoExtinct);
+                thk.addEventListener('input', debouncedU3);
+                bire.addEventListener('input', debouncedU3);
+                axisAngle.addEventListener('input', debouncedU3);
+                pSt.addEventListener('change', debouncedU3);
+                document.getElementById('exportCSV').addEventListener('click', exportCSV);
+            }
+
+            // ==================== 选项卡 ====================
+            const tabs = document.querySelectorAll('.tb');
+            const panels = { e1: document.getElementById('e1'), e2: document.getElementById('e2'), e3: document
+                    .getElementById('e3') };
+
+            function switchTab(id) {
+                Object.values(panels).forEach(p => p.classList.remove('on'));
+                panels[id].classList.add('on');
+                tabs.forEach(t => t.classList.remove('on'));
+                document.querySelector(`.tb[data-panel="${id}"]`).classList.add('on');
+                if (id === 'e1') { computeStokesAndDraw();
+                    setTimeout(drawPoincareBall, 60); }
+                if (id === 'e2') updateRotPanel();
+                if (id === 'e3') { computeSpectrum();
+                    setTimeout(() => { specChart?.resize();
+                        phiChart?.resize(); }, 60); }
+            }
+            tabs.forEach(t => t.addEventListener('click', () => switchTab(t.dataset.panel)));
+
+            // ==================== 初始化 ====================
+            function init() {
+                bindEvents();
+                lissajousCanvas.width = 280;
+                lissajousCanvas.height = 280;
+                polarCanvas.width = 280;
+                polarCanvas.height = 280;
+                computeStokesAndDraw();
+                updateRotPanel();
+                computeSpectrum();
+                updatePoincareHistoryUI();
+                drawPoincareBall();
+            }
+            init();
+        })();
+    </script>
+</body>
+</html>
